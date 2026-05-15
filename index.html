@@ -315,15 +315,148 @@
       color: #9CA3AF;
     }
 
-    .info-note {
-      background: #F9FAFB;
-      border: 1px solid #E5E7EB;
-      border-radius: 8px;
-      padding: 11px 13px;
-      font-size: 11.5px;
-      color: #9CA3AF;
-      line-height: 1.5;
+
+    /* ── Background section ── */
+    .bg-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 4px;
+      border-top: 1px solid #F3F4F6;
     }
+    .bg-subsection {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bg-subsection-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Color subsection */
+    .bg-color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bg-color-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid #E5E7EB;
+      flex-shrink: 0;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+      background: none;
+    }
+    .bg-color-swatch input[type="color"] {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+    .bg-color-fill {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .bg-color-input {
+      flex: 1;
+      height: 36px;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: monospace;
+      color: #374151;
+      background: #FAFAFA;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .bg-color-input:focus { border-color: #FFDC2D; background: #fff; }
+    .bg-reset-btn {
+      font-size: 11px;
+      color: #9CA3AF;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      white-space: nowrap;
+      text-decoration: underline;
+    }
+    .bg-reset-btn:hover { color: #374151; }
+
+    /* Graphic subsection */
+    .bg-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bg-preview-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid #E5E7EB;
+      flex-shrink: 0;
+      overflow: hidden;
+      background-color: #F3F4F6;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .bg-preview-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bg-preview-hint {
+      font-size: 11px;
+      color: #B0B7C3;
+      line-height: 1.45;
+    }
+    .bg-upload-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 14px 12px;
+      border: 1.5px dashed #E5E7EB;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      text-align: center;
+    }
+    .bg-upload-area:hover {
+      border-color: #FFDC2D;
+      background: #FFFBEB;
+    }
+    .bg-upload-icon { font-size: 18px; color: #C4C9D4; line-height: 1; }
+    .bg-upload-label { font-size: 12px; font-weight: 600; color: #374151; }
+    .bg-upload-formats { font-size: 11px; color: #9CA3AF; }
+    .bg-clear-btn {
+      font-size: 11px;
+      color: #9CA3AF;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      align-self: center;
+    }
+    .bg-clear-btn:hover { color: #EF4444; }
+    .bg-clear-btn { display: none; }
+    .bg-subsection.has-image .bg-clear-btn { display: block; }
 
     /* ═══════════════════════════════
        RIGHT PANEL
@@ -424,6 +557,17 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
+    }
+
+    /* Background graphic layer */
+    .banner-bg-graphic {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
     }
 
     /* Decorative ellipses — exact Figma positions */
@@ -692,9 +836,48 @@
     </label>
   </div>
 
-  <div class="info-note">
-    Each language tab stores its own text. Switch between tabs to compare how translations fit in the banner.
+  <!-- ── Background section ── -->
+  <div class="bg-section" id="bgSection">
+    <div class="section-title">Background</div>
+
+    <!-- 1. Color -->
+    <div class="bg-subsection">
+      <div class="bg-subsection-title">Color</div>
+      <div class="bg-color-row">
+        <button class="bg-color-swatch" id="bgColorSwatch" title="Pick color">
+          <div class="bg-color-fill" id="bgColorFill" style="background:#FFDC2D;"></div>
+          <input type="color" id="bgColorPicker" value="#FFDC2D">
+        </button>
+        <input type="text" class="bg-color-input" id="bgColorInput" value="#FFDC2D" maxlength="7" spellcheck="false">
+        <button class="bg-reset-btn" id="bgResetBtn">Reset</button>
+      </div>
+    </div>
+
+    <!-- 2. Graphic -->
+    <div class="bg-subsection" id="bgGraphicSection">
+      <div class="bg-subsection-title">Graphic</div>
+      <div class="bg-preview-row">
+        <div class="bg-preview-box" id="bgPreviewBox">
+          <img id="bgPreviewImg" src="" alt="" style="display:none; width:32px; height:32px; object-fit:contain;">
+        </div>
+        <div class="bg-preview-meta">
+          <div class="logo-size-badge" id="bgSizeBadge" style="display:none">—</div>
+          <div class="bg-preview-hint">
+            Displayed above the color.<br>
+            Covers the full banner area.
+          </div>
+        </div>
+      </div>
+      <label class="bg-upload-area" for="bgFileInput">
+        <div class="bg-upload-icon">↑</div>
+        <div class="bg-upload-label">Click to upload graphic</div>
+        <div class="bg-upload-formats">PNG, JPG or SVG — any size accepted</div>
+        <input type="file" id="bgFileInput" accept=".svg,.png,.jpg,.jpeg,image/svg+xml,image/png,image/jpeg" style="display:none">
+      </label>
+      <button class="bg-clear-btn" id="bgClearBtn">✕ Remove graphic</button>
+    </div>
   </div>
+
 
 </div>
 
@@ -708,6 +891,8 @@
     <!-- Layer 2: yellow banner (behind the card) -->
     <div class="banner-wrap" id="bannerWrap">
       <div class="banner">
+        <!-- Background graphic layer (above color, below content) -->
+        <img class="banner-bg-graphic" id="bannerBgGraphic" src="" alt="" style="display:none">
         <!-- Decorative ellipses (absolute, decorative only) -->
         <div class="banner-ell-left"></div>
         <div class="banner-ell-right"></div>
@@ -831,6 +1016,82 @@
       document.querySelector('.banner-icon').src = src;      // banner (CSS sizes to 24×24)
     };
     reader.readAsDataURL(file);
+  });
+
+  // ── Background: color ──
+  const bannerEl      = document.querySelector('.banner');
+  const bgColorPicker = document.getElementById('bgColorPicker');
+  const bgColorInput  = document.getElementById('bgColorInput');
+  const bgColorFill   = document.getElementById('bgColorFill');
+  const DEFAULT_BG    = '#FFDC2D';
+
+  function applyBgColor(hex) {
+    bannerEl.style.backgroundColor = hex;
+    bgColorFill.style.background   = hex;
+    bgColorPicker.value             = hex;
+    bgColorInput.value              = hex;
+  }
+
+  bgColorPicker.addEventListener('input', e => applyBgColor(e.target.value));
+
+  bgColorInput.addEventListener('input', e => {
+    const val = e.target.value.trim();
+    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) applyBgColor(val);
+    else { bgColorFill.style.background = val; bannerEl.style.backgroundColor = val; }
+  });
+  bgColorInput.addEventListener('blur', e => {
+    // Normalise to 6-digit hex if valid
+    const val = e.target.value.trim();
+    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) applyBgColor(val);
+  });
+
+  document.getElementById('bgResetBtn').addEventListener('click', () => applyBgColor(DEFAULT_BG));
+
+  // ── Background: graphic ──
+  const bgGraphicSection = document.getElementById('bgGraphicSection');
+  const bgPreviewBox     = document.getElementById('bgPreviewBox');
+  const bgPreviewImg     = document.getElementById('bgPreviewImg');
+  const bgSizeBadge      = document.getElementById('bgSizeBadge');
+  const bannerBgGraphic   = document.getElementById('bannerBgGraphic');
+  const bannerDefaultEls  = document.querySelectorAll('.banner-ell-left, .banner-ell-right, .sparkle');
+
+  function setBannerGraphic(src) {
+    // Hide default decorative overlay, show uploaded graphic
+    bannerDefaultEls.forEach(el => el.style.display = 'none');
+    bannerBgGraphic.src = src;
+    bannerBgGraphic.style.display = 'block';
+  }
+
+  function clearBannerGraphic() {
+    // Restore default decorative overlay
+    bannerBgGraphic.src = '';
+    bannerBgGraphic.style.display = 'none';
+    bannerDefaultEls.forEach(el => el.style.display = '');
+  }
+
+  document.getElementById('bgFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const src = ev.target.result;
+      bgPreviewImg.src = src;
+      bgPreviewImg.style.display = 'block';
+      bgSizeBadge.textContent = file.name.length > 18 ? file.name.slice(0, 16) + '…' : file.name;
+      bgSizeBadge.style.display = '';
+      bgGraphicSection.classList.add('has-image');
+      setBannerGraphic(src);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('bgClearBtn').addEventListener('click', () => {
+    bgPreviewImg.src = '';
+    bgPreviewImg.style.display = 'none';
+    bgSizeBadge.style.display = 'none';
+    bgGraphicSection.classList.remove('has-image');
+    clearBannerGraphic();
   });
 
   // ── Replay buttons ──
