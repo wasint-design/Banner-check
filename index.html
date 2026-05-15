@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banner Preview — Hoppoint</title>
+  <!-- Multi-language font support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    img { -webkit-user-drag: none; user-select: none; }
+
+    body {
+      font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #EAEDF2;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════
+       LEFT PANEL
+    ═══════════════════════════════ */
+    .left-panel {
+      width: 400px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid #E4E7EC;
+      display: flex;
+      flex-direction: column;
+      padding: 32px 28px 28px;
+      gap: 22px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .left-panel::-webkit-scrollbar { display: none; }
+
+    .panel-header { display: flex; flex-direction: column; gap: 5px; }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111;
+      letter-spacing: -0.2px;
+    }
+    .panel-subtitle { font-size: 12.5px; color: #9CA3AF; line-height: 1.45; }
+
+    /* Language tabs */
+    .lang-tabs {
+      display: flex;
+      gap: 4px;
+      background: #F3F4F6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .lang-tab {
+      flex: 1;
+      padding: 8px 0;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #9CA3AF;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+      letter-spacing: 0.2px;
+    }
+    .lang-tab.active {
+      background: #fff;
+      color: #111;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    /* Input groups */
+    .input-group { display: none; flex-direction: column; gap: 8px; }
+    .input-group.active { display: flex; }
+
+    .input-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6B7280;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .lang-name {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: #C4C9D4;
+      text-transform: none;
+      letter-spacing: 0;
+      margin-left: 5px;
+    }
+
+    /* ── Formatting toolbar ── */
+    .editor-wrap {
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .editor-wrap:focus-within { border-color: #FFDC2D; }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 8px;
+      background: #F9FAFB;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .tool-btn {
+      width: 28px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #374151;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Sans', sans-serif;
+      transition: background 0.12s, color 0.12s;
+      letter-spacing: 0;
+      line-height: 1;
+      user-select: none;
+    }
+    .tool-btn:hover  { background: #E9EAEC; }
+    .tool-btn.active { background: #E3E5E8; color: #111; }
+    .tool-btn.bold-btn { font-style: normal; }
+
+    .tool-divider {
+      width: 1px;
+      height: 16px;
+      background: #E5E7EB;
+      margin: 0 3px;
+    }
+
+    /* ── Contenteditable editor ── */
+    .lang-editor {
+      width: 100%;
+      min-height: 130px;
+      padding: 13px 14px;
+      font-size: 15px;
+      line-height: 1.55;
+      outline: none;
+      color: #111;
+      font-family: 'Noto Sans', 'Noto Sans Thai', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    /* Placeholder via data-placeholder attribute */
+    .lang-editor:empty::before {
+      content: attr(data-placeholder);
+      color: #D1D5DB;
+      pointer-events: none;
+    }
+    /* Bold inside editor */
+    .lang-editor b,
+    .lang-editor strong { font-weight: 700; }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .char-count { font-size: 11px; color: #C4C9D4; }
+    .char-count .count { font-weight: 600; color: #9CA3AF; }
+
+    .replay-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      background: #FFFBEB;
+      border: 1px solid #FFE082;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #7A5C00;
+      cursor: pointer;
+      transition: background 0.12s;
+      font-family: inherit;
+    }
+    .replay-btn:hover { background: #FFF3C0; }
+
+    /* ── Mode selector buttons ── */
+    .mode-row {
+      display: flex;
+      gap: 6px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border: 1.5px solid #E5E7EB;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #9CA3AF;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .mode-btn:hover { background: #F9FAFB; }
+    .mode-btn.active {
+      border-color: #FFDC2D;
+      background: #FFFBEB;
+      color: #7A5C00;
+    }
+
+    /* ── Logo section ── */
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6B7280;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 10px;
+    }
+
+    .logo-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 4px;
+      border-top: 1px solid #F3F4F6;
+    }
+
+    .logo-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-preview-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #F3F4F6;
+      border: 1px solid #E5E7EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .logo-preview-box img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .logo-preview-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .logo-size-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      background: #F3F4F6;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6B7280;
+      letter-spacing: 0.3px;
+      width: fit-content;
+    }
+    .logo-preview-hint {
+      font-size: 11px;
+      color: #B0B7C3;
+      line-height: 1.45;
+    }
+
+    .logo-upload-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 14px 12px;
+      border: 1.5px dashed #E5E7EB;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      text-align: center;
+    }
+    .logo-upload-area:hover {
+      border-color: #FFDC2D;
+      background: #FFFBEB;
+    }
+    .logo-upload-icon {
+      font-size: 18px;
+      color: #C4C9D4;
+      line-height: 1;
+    }
+    .logo-upload-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .logo-upload-formats {
+      font-size: 11px;
+      color: #9CA3AF;
+    }
+
+    .info-note {
+      background: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 11.5px;
+      color: #9CA3AF;
+      line-height: 1.5;
+    }
+
+    /* ═══════════════════════════════
+       RIGHT PANEL
+    ═══════════════════════════════ */
+    .right-panel {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      overflow: auto;
+    }
+
+    /* ═══════════════════════════════
+       PHONE FRAME
+    ═══════════════════════════════ */
+    .phone {
+      width: 393px;
+      height: 852px;
+      background: #fff;
+      border-radius: 48px;
+      box-shadow:
+        0 0 0 10px #1a1a1a,
+        0 0 0 12px #3a3a3a,
+        0 32px 64px rgba(0,0,0,0.35);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* Dynamic Island */
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 126px; height: 34px;
+      background: #1a1a1a;
+      border-radius: 0 0 20px 20px;
+      z-index: 200;
+    }
+
+    /* Layer 1 — background screen (Select destination UI) */
+    .phone-screen {
+      position: absolute;
+      inset: 0;
+      background: url('assets/bg.png') top center / 100% auto no-repeat;
+      z-index: 1;
+    }
+
+    /* Layer 3 — popup card (sits on top of banner) */
+    .phone-card {
+      position: absolute;
+      top: 141px;
+      left: 16px;
+      width: 361px;
+      height: 520px;
+      background: url('assets/card.png') top center / 100% auto no-repeat;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* ═══════════════════════════════
+       YELLOW BANNER OVERLAY — Layer 2
+       Exact Figma position:
+         left: 16px, top: 98px
+         width: 361px, height: 68px
+         border-radius: 16px
+       z-index: 2 → sits behind the card
+    ═══════════════════════════════ */
+    .banner-wrap {
+      position: absolute;
+      top: 98px;
+      left: 16px;
+      width: 361px;
+      /* no fixed height — banner padding drives the height */
+      border-radius: 16px;
+      overflow: hidden;
+      z-index: 2;
+      /* Slide-up: starts 24px below + invisible */
+      transform: translateY(24px);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.35s ease;
+    }
+    .banner-wrap.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Banner — fixed 68px height, content aligned to top */
+    .banner {
+      background: #FFDC2D;
+      position: relative;
+      overflow: hidden;
+      height: 68px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    /* Decorative ellipses — exact Figma positions */
+    /* Ellipse 73: left=-24, top=-31, 112×76  */
+    .banner-ell-left {
+      position: absolute;
+      left: -24px;
+      top: -31px;
+      width: 112px;
+      height: 76px;
+      border-radius: 50%;
+      background: #FAE76D;
+      pointer-events: none;
+    }
+    /* Ellipse 72: left=216, top=4, 112×76 */
+    .banner-ell-right {
+      position: absolute;
+      left: 216px;
+      top: 4px;
+      width: 112px;
+      height: 76px;
+      border-radius: 50%;
+      background: #FAE76D;
+      pointer-events: none;
+    }
+
+    /* Sparkle decorations (bottom-left area, matches Figma vectors) */
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(255,255,255,0.75);
+      clip-path: polygon(50% 0%, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0% 50%, 45% 45%);
+    }
+    /* Sparkles — positions relative to compact 8px top padding */
+    .sp1 { left: 6px;  top: 20px; width: 6px; height: 6px; }
+    .sp2 { left: 22px; top: 16px; width: 9px; height: 9px; }
+    .sp3 { left: 14px; top: 28px; width: 5px; height: 5px; }
+    .sp4 { left: 32px; top: 26px; width: 4px; height: 4px; }
+
+    /* Content row — flex: icon + text */
+    .banner-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      /* clipping handled by .banner-text-clip */
+    }
+
+    /* Icon — flex item, not absolute */
+    .banner-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      object-fit: contain;
+      filter: drop-shadow(0 0 2.6px rgba(0,0,0,0.15));
+    }
+
+    /* Clip wrapper — takes remaining space after icon, clips the text */
+    .banner-text-clip {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Text — 1-line default: truncate with ellipsis */
+    .banner-text {
+      font-family: 'Noto Sans', 'Noto Sans Thai', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #4F4F4F;
+      line-height: 1.45;
+      word-break: break-word;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .banner-text.empty { color: rgba(79,79,79,0.4); font-weight: 400; font-style: italic; }
+    .banner-text b, .banner-text strong { font-weight: 700; }
+
+    /* ══════════════════════════════
+       BANNER DISPLAY MODES
+    ══════════════════════════════ */
+
+    /* ── Mode: 2 line ──
+       Padding becomes equal 8px top+bottom so 2 lines breathe.
+       Banner ≈ 8 + 41px (2 lines) + 8 = ~57px tall.
+       Card moves to 98 + 57 + 2 = 157px so both lines stay visible above it. */
+    .phone.mode-2 .banner              { padding: 2px 12px; }
+    .phone.mode-2 .banner-content      { align-items: center; }
+    .phone.mode-2 .banner-icon         { align-self: center; }
+    .phone.mode-2 .banner-text {
+      white-space: normal;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      min-height: 41px; /* 2 × 14px × 1.45 — keeps icon centered at 2-line position */
+    }
+
+    /* ── Mode: slide ──
+       Text expands to full natural width (width: max-content).
+       .banner-content clips it; animation drives it right → left. */
+    .phone.mode-slide .banner-text {
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+      width: max-content;
+      flex-shrink: 0;
+      animation: ticker-slide var(--slide-duration, 8s) linear 0.8s infinite;
+    }
+    @keyframes ticker-slide {
+      0%   { transform: translateX(0); }       /* start from current position */
+      100% { transform: translateX(-100%); }   /* scroll off to the left */
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ LEFT PANEL ═══ -->
+<div class="left-panel">
+
+  <div class="panel-header">
+    <div class="panel-title">Banner Preview</div>
+    <div class="panel-subtitle">Type in each language tab to preview how the text fits inside the yellow banner.</div>
+  </div>
+
+  <div class="lang-tabs">
+    <button class="lang-tab active" data-lang="EN">EN</button>
+    <button class="lang-tab" data-lang="TH">TH</button>
+    <button class="lang-tab" data-lang="CN">CN</button>
+    <button class="lang-tab" data-lang="JP">JP</button>
+    <button class="lang-tab" data-lang="DE">DE</button>
+  </div>
+
+  <!-- EN -->
+  <div class="input-group active" data-lang="EN">
+    <div class="input-label">EN <span class="lang-name">English</span></div>
+    <div class="editor-wrap">
+      <div class="editor-toolbar">
+        <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+      </div>
+      <div class="lang-editor" data-lang="EN" contenteditable="true"
+        data-placeholder='e.g. Use "OFF15" for hop point discount'></div>
+    </div>
+    <div class="meta-row">
+      <button class="replay-btn">↺ Replay animation</button>
+      <div class="char-count"><span class="count">0</span> chars</div>
+    </div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="1">1 line</button>
+      <button class="mode-btn" data-mode="2">2 line</button>
+      <button class="mode-btn" data-mode="slide">Slide</button>
+    </div>
+  </div>
+
+  <!-- TH -->
+  <div class="input-group" data-lang="TH">
+    <div class="input-label">TH <span class="lang-name">ภาษาไทย</span></div>
+    <div class="editor-wrap">
+      <div class="editor-toolbar">
+        <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+      </div>
+      <div class="lang-editor" data-lang="TH" contenteditable="true"
+        data-placeholder="เช่น ใช้ &quot;OFF15&quot; เพื่อรับส่วนลด hop point"></div>
+    </div>
+    <div class="meta-row">
+      <button class="replay-btn">↺ Replay animation</button>
+      <div class="char-count"><span class="count">0</span> chars</div>
+    </div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="1">1 line</button>
+      <button class="mode-btn" data-mode="2">2 line</button>
+      <button class="mode-btn" data-mode="slide">Slide</button>
+    </div>
+  </div>
+
+  <!-- CN -->
+  <div class="input-group" data-lang="CN">
+    <div class="input-label">CN <span class="lang-name">中文</span></div>
+    <div class="editor-wrap">
+      <div class="editor-toolbar">
+        <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+      </div>
+      <div class="lang-editor" data-lang="CN" contenteditable="true"
+        data-placeholder='例如 使用"OFF15"享受hop point折扣'></div>
+    </div>
+    <div class="meta-row">
+      <button class="replay-btn">↺ Replay animation</button>
+      <div class="char-count"><span class="count">0</span> chars</div>
+    </div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="1">1 line</button>
+      <button class="mode-btn" data-mode="2">2 line</button>
+      <button class="mode-btn" data-mode="slide">Slide</button>
+    </div>
+  </div>
+
+  <!-- JP -->
+  <div class="input-group" data-lang="JP">
+    <div class="input-label">JP <span class="lang-name">日本語</span></div>
+    <div class="editor-wrap">
+      <div class="editor-toolbar">
+        <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+      </div>
+      <div class="lang-editor" data-lang="JP" contenteditable="true"
+        data-placeholder='例: "OFF15"でホップポイント割引を利用'></div>
+    </div>
+    <div class="meta-row">
+      <button class="replay-btn">↺ Replay animation</button>
+      <div class="char-count"><span class="count">0</span> chars</div>
+    </div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="1">1 line</button>
+      <button class="mode-btn" data-mode="2">2 line</button>
+      <button class="mode-btn" data-mode="slide">Slide</button>
+    </div>
+  </div>
+
+  <!-- DE -->
+  <div class="input-group" data-lang="DE">
+    <div class="input-label">DE <span class="lang-name">Deutsch</span></div>
+    <div class="editor-wrap">
+      <div class="editor-toolbar">
+        <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+      </div>
+      <div class="lang-editor" data-lang="DE" contenteditable="true"
+        data-placeholder='z.B. "OFF15" für Hop-Point-Rabatt verwenden'></div>
+    </div>
+    <div class="meta-row">
+      <button class="replay-btn">↺ Replay animation</button>
+      <div class="char-count"><span class="count">0</span> chars</div>
+    </div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="1">1 line</button>
+      <button class="mode-btn" data-mode="2">2 line</button>
+      <button class="mode-btn" data-mode="slide">Slide</button>
+    </div>
+  </div>
+
+  <!-- ── Logo section ── -->
+  <div class="logo-section">
+    <div class="section-title">Logo</div>
+
+    <div class="logo-preview-row">
+      <div class="logo-preview-box">
+        <img id="logoPreviewImg" src="assets/discount-icon.png" alt="Logo preview">
+      </div>
+      <div class="logo-preview-meta">
+        <div class="logo-size-badge">24 × 24 px</div>
+        <div class="logo-preview-hint">
+          Displayed at 24×24 px inside the banner.<br>
+          Any size will be automatically resized to fit.
+        </div>
+      </div>
+    </div>
+
+    <label class="logo-upload-area" for="logoFileInput">
+      <div class="logo-upload-icon">↑</div>
+      <div class="logo-upload-label">Click to upload logo</div>
+      <div class="logo-upload-formats">SVG, PNG or JPG — any size accepted</div>
+      <input type="file" id="logoFileInput" accept=".svg,.png,.jpg,.jpeg,image/svg+xml,image/png,image/jpeg" style="display:none">
+    </label>
+  </div>
+
+  <div class="info-note">
+    Each language tab stores its own text. Switch between tabs to compare how translations fit in the banner.
+  </div>
+
+</div>
+
+<!-- ═══ RIGHT PANEL ═══ -->
+<div class="right-panel">
+  <div class="phone">
+
+    <!-- Layer 1: background screen -->
+    <div class="phone-screen"></div>
+
+    <!-- Layer 2: yellow banner (behind the card) -->
+    <div class="banner-wrap" id="bannerWrap">
+      <div class="banner">
+        <!-- Decorative ellipses (absolute, decorative only) -->
+        <div class="banner-ell-left"></div>
+        <div class="banner-ell-right"></div>
+        <!-- Sparkles -->
+        <div class="sparkle sp1"></div>
+        <div class="sparkle sp2"></div>
+        <div class="sparkle sp3"></div>
+        <div class="sparkle sp4"></div>
+        <!-- Content row (flexbox): icon + scrollable text -->
+        <div class="banner-content">
+          <img src="assets/discount-icon.png" class="banner-icon" alt="">
+          <div class="banner-text-clip">
+            <div class="banner-text empty" id="bannerText">Banner text will appear here…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layer 3: popup card on top of banner -->
+    <div class="phone-card"></div>
+
+  </div>
+</div>
+
+<script>
+  // html content per language (stores innerHTML with bold tags)
+  const texts      = { EN: '', TH: '', CN: '', JP: '', DE: '' };
+  let   activeLang = 'EN';
+
+  const bannerWrap   = document.getElementById('bannerWrap');
+  const bannerTextEl = document.getElementById('bannerText');
+
+  // ── Slide-up animation (0.3s delay) ──
+  function playBanner() {
+    bannerWrap.classList.remove('visible');
+    void bannerWrap.offsetHeight;
+    setTimeout(() => bannerWrap.classList.add('visible'), 300);
+  }
+  playBanner();
+
+  // ── Update banner — renders innerHTML so bold tags work ──
+  function updateBanner(html) {
+    const plain = html.replace(/<[^>]*>/g, '').trim();
+    if (plain) {
+      bannerTextEl.innerHTML = html;
+      bannerTextEl.classList.remove('empty');
+    } else {
+      bannerTextEl.innerHTML = 'Banner text will appear here…';
+      bannerTextEl.classList.add('empty');
+    }
+  }
+
+  // ── Language tab switching ──
+  document.querySelectorAll('.lang-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const lang = tab.dataset.lang;
+      activeLang = lang;
+      document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.input-group').forEach(g => g.classList.remove('active'));
+      document.querySelector(`.input-group[data-lang="${lang}"]`).classList.add('active');
+      updateBanner(texts[lang]);
+      updateBoldBtn();
+    });
+  });
+
+  // ── Real-time typing (contenteditable input event) ──
+  document.querySelectorAll('.lang-editor').forEach(editor => {
+    editor.addEventListener('input', () => {
+      const lang = editor.dataset.lang;
+      texts[lang] = editor.innerHTML;
+      const charLen = editor.textContent.length;
+      editor.closest('.input-group').querySelector('.count').textContent = charLen;
+      if (lang === activeLang) updateBanner(texts[lang]);
+    });
+
+    // Keep bold btn in sync when cursor moves inside editor
+    editor.addEventListener('keyup',   updateBoldBtn);
+    editor.addEventListener('mouseup', updateBoldBtn);
+    editor.addEventListener('focus',   updateBoldBtn);
+  });
+
+  // ── Bold button: toggle + active state ──
+  function updateBoldBtn() {
+    const isBold = document.queryCommandState('bold');
+    document.querySelectorAll('.bold-btn').forEach(btn => {
+      btn.classList.toggle('active', isBold);
+    });
+  }
+
+  document.querySelectorAll('.tool-btn[data-cmd]').forEach(btn => {
+    btn.addEventListener('mousedown', e => {
+      e.preventDefault(); // keep focus in editor
+      const editor = btn.closest('.input-group').querySelector('.lang-editor');
+      editor.focus();
+      document.execCommand(btn.dataset.cmd, false, null);
+      // Trigger input event to sync state + banner
+      editor.dispatchEvent(new Event('input'));
+      updateBoldBtn();
+    });
+  });
+
+  // ── Ctrl+B keyboard shortcut inside editors ──
+  document.querySelectorAll('.lang-editor').forEach(editor => {
+    editor.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+        // execCommand handles it natively; just sync UI after
+        setTimeout(updateBoldBtn, 0);
+      }
+    });
+  });
+
+  // ── Logo upload ──
+  document.getElementById('logoFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const src = ev.target.result;
+      document.getElementById('logoPreviewImg').src = src;   // left panel preview
+      document.querySelector('.banner-icon').src = src;      // banner (CSS sizes to 24×24)
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ── Replay buttons ──
+  document.querySelectorAll('.replay-btn').forEach(btn => {
+    btn.addEventListener('click', playBanner);
+  });
+
+  // ── Banner mode ──
+  const phone = document.querySelector('.phone');
+  let currentMode = '1';
+
+  function applyMode(mode) {
+    currentMode = mode;
+
+    // Remove all mode classes
+    phone.classList.remove('mode-1', 'mode-2', 'mode-slide');
+    if (mode !== '1') phone.classList.add('mode-' + mode);
+
+    // Sync all mode button groups to reflect active mode
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+
+    // Editor min-height: compact for 2-line, normal otherwise
+    document.querySelectorAll('.lang-editor').forEach(ed => {
+      ed.style.minHeight = (mode === '2') ? '72px' : '130px';
+      ed.style.paddingTop = (mode === '2') ? '8px' : '13px';
+      ed.style.paddingBottom = (mode === '2') ? '8px' : '13px';
+    });
+
+    // Slide: set animation duration based on current text length
+    if (mode === 'slide') updateSlideDuration();
+
+    // Reset banner animation so new mode is visible immediately
+    playBanner();
+  }
+
+  function updateSlideDuration() {
+    const charCount = bannerTextEl.textContent.length || 10;
+    // travel = text's own width; speed ~60px/s
+    const approxTextPx = charCount * 8;
+    const totalPx      = approxTextPx + 20;
+    const duration     = Math.max(3, totalPx / 60);
+    bannerWrap.style.setProperty('--slide-duration', duration.toFixed(1) + 's');
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyMode(btn.dataset.mode));
+  });
+
+  // Re-calc slide duration whenever text changes in slide mode
+  document.querySelectorAll('.lang-editor').forEach(editor => {
+    editor.addEventListener('input', () => {
+      if (currentMode === 'slide') updateSlideDuration();
+    });
+  });
+</script>
+</body>
+</html>
