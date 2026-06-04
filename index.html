@@ -3,12 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Banner Preview — Hoppoint</title>
+  <title>Hoppoint Banner</title>
   <!-- Multi-language font support -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
+    /* ── Opun Mai Lite — banner font ── */
+    @font-face { font-family: 'Opun Mai Lite'; src: url('assets/opun%20mai%20lite/Opun-Mai-Lite-Regular%20copy.otf') format('opentype'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'Opun Mai Lite'; src: url('assets/opun%20mai%20lite/Opun-Mai-Lite-Medium%20copy.otf') format('opentype'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'Opun Mai Lite'; src: url('assets/opun%20mai%20lite/Opun-Mai-Lite-SemiBold%20copy.otf') format('opentype'); font-weight: 600; font-style: normal; }
+    @font-face { font-family: 'Opun Mai Lite'; src: url('assets/opun%20mai%20lite/Opun-Mai-Lite-Bold%20copy.otf') format('opentype'); font-weight: 700; font-style: normal; }
+    @font-face { font-family: 'Opun Mai Lite'; src: url('assets/opun%20mai%20lite/Opun-Mai-Lite-ExtraBold%20copy.otf') format('opentype'); font-weight: 800; font-style: normal; }
+    @font-face { font-family: 'Opun Mai Lite'; src: url('assets/opun%20mai%20lite/Opun-Mai-Lite-Black%20copy.otf') format('opentype'); font-weight: 900; font-style: normal; }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     img { -webkit-user-drag: none; user-select: none; }
@@ -39,13 +47,196 @@
     .left-panel::-webkit-scrollbar { display: none; }
 
     .panel-header { display: flex; flex-direction: column; gap: 5px; }
-    .panel-title {
-      font-size: 16px;
+
+    /* Prototype selector — styled as the panel title */
+    .proto-selector-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: #F3F4F6;
+      border: 1.5px solid #E4E7EC;
+      border-radius: 10px;
+      padding: 6px 10px 6px 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .proto-selector-wrap:hover {
+      border-color: #D1D5DB;
+      background: #ECEEF2;
+    }
+    .proto-selector-label {
+      font-size: 15px;
       font-weight: 700;
       color: #111;
       letter-spacing: -0.2px;
+      padding-right: 20px;
+      pointer-events: none;
     }
-    .panel-subtitle { font-size: 12.5px; color: #9CA3AF; line-height: 1.45; }
+    .proto-selector {
+      appearance: none;
+      -webkit-appearance: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+    .proto-selector-arrow {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: #6B7280;
+      font-size: 10px;
+    }
+    .proto-description {
+      font-size: 12.5px;
+      color: #9CA3AF;
+      line-height: 1.45;
+    }
+
+    /* ── Map banner prototype ── */
+    .map-bg-layer {
+      position: absolute;
+      top: 0; left: 0;
+      width: 393px; height: 632px;
+      background: url('assets/map-bg.jpg') no-repeat left top / cover;
+      z-index: 1;
+    }
+    .map-bottom-ui {
+      position: absolute;
+      top: 632px; left: 0;
+      width: 393px; height: 220px;
+      background: #fff;
+      z-index: 1;
+      padding: 16px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .map-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+    .map-input-dots {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 16px;
+      flex-shrink: 0;
+    }
+    .map-dot-pickup {
+      width: 14px; height: 14px;
+      border: 2.5px solid #0D57E2;
+      border-radius: 50%;
+    }
+    .map-dot-line {
+      width: 2px; height: 20px;
+      background: #0D57E2;
+      border-radius: 2px;
+    }
+    .map-dot-dropoff {
+      width: 14px; height: 14px;
+      background: #0D57E2;
+      border-radius: 50%;
+    }
+    .map-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .map-input-field {
+      height: 42px;
+      border: 1px solid #909090;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 15px;
+      color: #909090;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+    }
+    .map-swap-btn {
+      width: 24px; height: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: #555;
+      flex-shrink: 0;
+    }
+    .map-next-btn {
+      height: 44px;
+      background: #0D57E2;
+      color: #fff;
+      border: none;
+      border-radius: 9999px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    /* Map banner wrap — overrides hoppoint banner positioning */
+    .map-banner-wrap {
+      top: 556px !important;
+      left: 8px !important;
+      width: 377px !important;
+      border-radius: 10px !important;
+    }
+    /* Map banner inner — overrides hoppoint banner padding/radius */
+    .map-banner {
+      border-radius: 10px !important;
+      padding: 0 !important;
+      height: 68px;
+      box-shadow: 0 0 4px rgba(0,0,0,0.25);
+    }
+    .phone.mode-2 .map-banner {
+      padding: 0 !important;
+    }
+    /* Map decorative rotating squares */
+    .map-sq {
+      position: absolute;
+      width: 77px; height: 77px;
+      border: 2px solid #fcf1a7;
+      pointer-events: none;
+    }
+    .msq1 { left: -26px; top:  21px; transform: rotate(14.66deg); }
+    .msq2 { left: 154px; top:  59px; transform: rotate(71.78deg); }
+    .msq3 { left:  65px; top: -80px; transform: rotate( 7.23deg); }
+    .msq4 { left: 276px; top: -40px; transform: rotate(14.66deg); }
+    .msq5 { left: 296px; top: -19px; transform: rotate(14.66deg); }
+    /* PROMO badge */
+    .promo-badge {
+      position: absolute;
+      left: 9px; top: 9px;
+      width: 50px; height: 50px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    /* Map banner text area */
+    .map-banner-text-wrap {
+      position: absolute;
+      left: 67px; top: 0;
+      width: 295px; height: 68px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    /* Map banner close dot (top-right visual detail) */
+    .map-banner-close {
+      position: absolute;
+      right: 7px; top: 5px;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.15);
+      pointer-events: none;
+    }
 
     /* Language tabs */
     .lang-tabs {
@@ -70,6 +261,34 @@
       letter-spacing: 0.2px;
     }
     .lang-tab.active {
+      background: #fff;
+      color: #111;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    /* Scale tabs */
+    .scale-tabs {
+      display: flex;
+      gap: 4px;
+      background: #F3F4F6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .scale-tab {
+      flex: 1;
+      padding: 7px 0;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9CA3AF;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+      letter-spacing: 0.2px;
+    }
+    .scale-tab.active {
       background: #fff;
       color: #111;
       box-shadow: 0 1px 4px rgba(0,0,0,0.12);
@@ -138,6 +357,30 @@
     .tool-btn.active { background: #E3E5E8; color: #111; }
     .tool-btn.bold-btn { font-style: normal; }
 
+    /* Color picker button */
+    .color-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .color-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0,0,0,0.18);
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .color-btn input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
     .tool-divider {
       width: 1px;
       height: 16px;
@@ -146,7 +389,8 @@
     }
 
     /* ── Contenteditable editor ── */
-    .lang-editor {
+    .lang-editor,
+    .desc-editor {
       width: 100%;
       min-height: 130px;
       padding: 13px 14px;
@@ -159,14 +403,28 @@
       white-space: pre-wrap;
     }
     /* Placeholder via data-placeholder attribute */
-    .lang-editor:empty::before {
+    .lang-editor:empty::before,
+    .desc-editor:empty::before {
       content: attr(data-placeholder);
       color: #D1D5DB;
       pointer-events: none;
     }
     /* Bold inside editor */
-    .lang-editor b,
-    .lang-editor strong { font-weight: 700; }
+    .lang-editor b, .lang-editor strong,
+    .desc-editor b, .desc-editor strong { font-weight: 700; }
+
+    /* In map banner mode: both editors compact + equal size */
+    .left-panel.proto-map .lang-editor,
+    .left-panel.proto-map .desc-editor {
+      min-height: 72px !important;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+    }
+
+    /* Header / lang label swap */
+    .header-label { display: none; }
+    .left-panel.proto-map .lang-info  { display: none; }
+    .left-panel.proto-map .header-label { display: inline; }
 
     .meta-row {
       display: flex;
@@ -217,6 +475,12 @@
       border-color: #FFDC2D;
       background: #FFFBEB;
       color: #7A5C00;
+    }
+    /* Disable 1-line button in map banner mode */
+    .left-panel.proto-map .mode-btn[data-mode="1"] {
+      opacity: 0.3;
+      cursor: not-allowed;
+      pointer-events: none;
     }
 
     /* ── Logo section ── */
@@ -636,11 +900,12 @@
 
     /* Text — 1-line default: truncate with ellipsis */
     .banner-text {
-      font-family: 'Noto Sans', 'Noto Sans Thai', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+      font-family: 'Opun Mai Lite', 'Noto Sans Thai', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       color: #4F4F4F;
-      line-height: 1.45;
+      line-height: 22px;
+      letter-spacing: 0.25px;
       word-break: break-word;
       white-space: nowrap;
       overflow: hidden;
@@ -648,6 +913,60 @@
     }
     .banner-text.empty { color: rgba(79,79,79,0.4); font-weight: 400; font-style: italic; }
     .banner-text b, .banner-text strong { font-weight: 700; }
+
+    /* ── Description section (map banner only) ── */
+    .desc-section {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #E5E7EB;
+    }
+    .desc-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .desc-char-count {
+      font-size: 11px;
+      color: #C4C9D4;
+      text-align: right;
+    }
+
+    /* Map banner two-line text */
+    .map-banner-lines {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .map-banner-header {
+      color: #0D57E2;
+      font-weight: 600 !important;
+    }
+    .map-banner-header.empty { color: rgba(13,87,226,0.35); }
+    .map-banner-desc {
+      font-family: 'Opun Mai Lite', 'Noto Sans Thai', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #4F4F4F;
+      line-height: 22px;
+      letter-spacing: 0.25px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;  /* always visible — map banner is fixed 2-line */
+    }
+    .map-banner-desc.empty { color: rgba(79,79,79,0.35); font-style: italic; }
+    /* Override mode-2 line-clamp on map header — header is always 1 line */
+    .map-banner-header {
+      -webkit-line-clamp: 1 !important;
+      line-clamp: 1 !important;
+      min-height: auto !important;
+      white-space: nowrap !important;
+    }
 
     /* ══════════════════════════════
        BANNER DISPLAY MODES
@@ -691,11 +1010,18 @@
 <body>
 
 <!-- ═══ LEFT PANEL ═══ -->
-<div class="left-panel">
+<div class="left-panel" id="leftPanel">
 
   <div class="panel-header">
-    <div class="panel-title">Banner Preview</div>
-    <div class="panel-subtitle">Type in each language tab to preview how the text fits inside the yellow banner.</div>
+    <div class="proto-selector-wrap">
+      <span class="proto-selector-label" id="protoSelectorLabel">Hoppoint Banner</span>
+      <select class="proto-selector" id="protoSelector">
+        <option value="hoppoint-banner">Hoppoint Banner</option>
+        <option value="map-banner">Map Banner</option>
+      </select>
+      <span class="proto-selector-arrow">▼</span>
+    </div>
+    <div class="proto-description" id="protoDescription">Type in each language tab to preview how the text fits inside the banner on the select destination screen.</div>
   </div>
 
   <div class="lang-tabs">
@@ -706,15 +1032,31 @@
     <button class="lang-tab" data-lang="DE">DE</button>
   </div>
 
+  <div class="scale-tabs">
+    <button class="scale-tab active" data-scale="1">x1</button>
+    <button class="scale-tab" data-scale="1.35">x1.35</button>
+  </div>
+
   <!-- EN -->
   <div class="input-group active" data-lang="EN">
-    <div class="input-label">EN <span class="lang-name">English</span></div>
+    <div class="input-label"><span class="lang-info">EN <span class="lang-name">English</span></span><span class="header-label">Header</span></div>
     <div class="editor-wrap">
       <div class="editor-toolbar">
         <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
       </div>
       <div class="lang-editor" data-lang="EN" contenteditable="true"
         data-placeholder='e.g. Use "OFF15" for hop point discount'></div>
+    </div>
+    <div class="desc-section">
+      <div class="desc-section-label">Description</div>
+      <div class="editor-wrap">
+        <div class="editor-toolbar">
+          <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        </div>
+        <div class="desc-editor" data-lang="EN" contenteditable="true"
+          data-placeholder='e.g. Use code "NY15" for discount'></div>
+      </div>
+      <div class="desc-char-count"><span class="count-desc">0</span> chars</div>
     </div>
     <div class="meta-row">
       <button class="replay-btn">↺ Replay animation</button>
@@ -729,13 +1071,24 @@
 
   <!-- TH -->
   <div class="input-group" data-lang="TH">
-    <div class="input-label">TH <span class="lang-name">ภาษาไทย</span></div>
+    <div class="input-label"><span class="lang-info">TH <span class="lang-name">ภาษาไทย</span></span><span class="header-label">Header</span></div>
     <div class="editor-wrap">
       <div class="editor-toolbar">
         <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
       </div>
       <div class="lang-editor" data-lang="TH" contenteditable="true"
         data-placeholder="เช่น ใช้ &quot;OFF15&quot; เพื่อรับส่วนลด hop point"></div>
+    </div>
+    <div class="desc-section">
+      <div class="desc-section-label">Description</div>
+      <div class="editor-wrap">
+        <div class="editor-toolbar">
+          <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        </div>
+        <div class="desc-editor" data-lang="TH" contenteditable="true"
+          data-placeholder='เช่น ใช้โค้ด "NY15" รับส่วนลด'></div>
+      </div>
+      <div class="desc-char-count"><span class="count-desc">0</span> chars</div>
     </div>
     <div class="meta-row">
       <button class="replay-btn">↺ Replay animation</button>
@@ -750,13 +1103,24 @@
 
   <!-- CN -->
   <div class="input-group" data-lang="CN">
-    <div class="input-label">CN <span class="lang-name">中文</span></div>
+    <div class="input-label"><span class="lang-info">CN <span class="lang-name">中文</span></span><span class="header-label">Header</span></div>
     <div class="editor-wrap">
       <div class="editor-toolbar">
         <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
       </div>
       <div class="lang-editor" data-lang="CN" contenteditable="true"
         data-placeholder='例如 使用"OFF15"享受hop point折扣'></div>
+    </div>
+    <div class="desc-section">
+      <div class="desc-section-label">Description</div>
+      <div class="editor-wrap">
+        <div class="editor-toolbar">
+          <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        </div>
+        <div class="desc-editor" data-lang="CN" contenteditable="true"
+          data-placeholder='例如 使用代码"NY15"获取折扣'></div>
+      </div>
+      <div class="desc-char-count"><span class="count-desc">0</span> chars</div>
     </div>
     <div class="meta-row">
       <button class="replay-btn">↺ Replay animation</button>
@@ -771,13 +1135,24 @@
 
   <!-- JP -->
   <div class="input-group" data-lang="JP">
-    <div class="input-label">JP <span class="lang-name">日本語</span></div>
+    <div class="input-label"><span class="lang-info">JP <span class="lang-name">日本語</span></span><span class="header-label">Header</span></div>
     <div class="editor-wrap">
       <div class="editor-toolbar">
         <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
       </div>
       <div class="lang-editor" data-lang="JP" contenteditable="true"
         data-placeholder='例: "OFF15"でホップポイント割引を利用'></div>
+    </div>
+    <div class="desc-section">
+      <div class="desc-section-label">Description</div>
+      <div class="editor-wrap">
+        <div class="editor-toolbar">
+          <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        </div>
+        <div class="desc-editor" data-lang="JP" contenteditable="true"
+          data-placeholder='"NY15"コードで割引を適用'></div>
+      </div>
+      <div class="desc-char-count"><span class="count-desc">0</span> chars</div>
     </div>
     <div class="meta-row">
       <button class="replay-btn">↺ Replay animation</button>
@@ -792,13 +1167,24 @@
 
   <!-- DE -->
   <div class="input-group" data-lang="DE">
-    <div class="input-label">DE <span class="lang-name">Deutsch</span></div>
+    <div class="input-label"><span class="lang-info">DE <span class="lang-name">Deutsch</span></span><span class="header-label">Header</span></div>
     <div class="editor-wrap">
       <div class="editor-toolbar">
         <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
       </div>
       <div class="lang-editor" data-lang="DE" contenteditable="true"
         data-placeholder='z.B. "OFF15" für Hop-Point-Rabatt verwenden'></div>
+    </div>
+    <div class="desc-section">
+      <div class="desc-section-label">Description</div>
+      <div class="editor-wrap">
+        <div class="editor-toolbar">
+          <button class="tool-btn bold-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        </div>
+        <div class="desc-editor" data-lang="DE" contenteditable="true"
+          data-placeholder='Code "NY15" für Rabatt verwenden'></div>
+      </div>
+      <div class="desc-char-count"><span class="count-desc">0</span> chars</div>
     </div>
     <div class="meta-row">
       <button class="replay-btn">↺ Replay animation</button>
@@ -883,7 +1269,9 @@
 
 <!-- ═══ RIGHT PANEL ═══ -->
 <div class="right-panel">
-  <div class="phone">
+
+  <!-- ── Prototype 1: Hoppoint Banner (select destination screen) ── -->
+  <div class="phone" id="phoneHoppoint">
 
     <!-- Layer 1: background screen -->
     <div class="phone-screen"></div>
@@ -891,17 +1279,13 @@
     <!-- Layer 2: yellow banner (behind the card) -->
     <div class="banner-wrap" id="bannerWrap">
       <div class="banner">
-        <!-- Background graphic layer (above color, below content) -->
         <img class="banner-bg-graphic" id="bannerBgGraphic" src="" alt="" style="display:none">
-        <!-- Decorative ellipses (absolute, decorative only) -->
         <div class="banner-ell-left"></div>
         <div class="banner-ell-right"></div>
-        <!-- Sparkles -->
         <div class="sparkle sp1"></div>
         <div class="sparkle sp2"></div>
         <div class="sparkle sp3"></div>
         <div class="sparkle sp4"></div>
-        <!-- Content row (flexbox): icon + scrollable text -->
         <div class="banner-content">
           <img src="assets/discount-icon.png" class="banner-icon" alt="">
           <div class="banner-text-clip">
@@ -915,35 +1299,148 @@
     <div class="phone-card"></div>
 
   </div>
+
+  <!-- ── Prototype 2: Map Banner ── -->
+  <div class="phone" id="phoneMap" style="display:none">
+
+    <!-- Layer 1: map background -->
+    <div class="map-bg-layer"></div>
+
+    <!-- Layer 2: yellow banner (over the map) -->
+    <div class="banner-wrap map-banner-wrap" id="mapBannerWrap">
+      <div class="banner map-banner">
+        <img class="banner-bg-graphic" src="" alt="" style="display:none">
+        <div class="map-sq msq1"></div>
+        <div class="map-sq msq2"></div>
+        <div class="map-sq msq3"></div>
+        <div class="map-sq msq4"></div>
+        <div class="map-sq msq5"></div>
+        <img src="assets/discount-icon.png" class="promo-badge" alt="PROMO">
+        <div class="map-banner-text-wrap">
+          <div class="map-banner-lines">
+            <div class="banner-text-clip">
+              <div class="banner-text map-banner-header empty" id="mapBannerText">Banner header here…</div>
+            </div>
+            <div class="map-banner-desc empty" id="mapBannerDesc">Description here…</div>
+          </div>
+        </div>
+        <div class="map-banner-close"></div>
+      </div>
+    </div>
+
+    <!-- Layer 3: bottom map UI -->
+    <div class="map-bottom-ui">
+      <div class="map-input-group">
+        <div class="map-input-dots">
+          <div class="map-dot-pickup"></div>
+          <div class="map-dot-line"></div>
+          <div class="map-dot-dropoff"></div>
+        </div>
+        <div class="map-inputs">
+          <div class="map-input-field">รับที่ ?</div>
+          <div class="map-input-field">ส่งที่ ?</div>
+        </div>
+        <button class="map-swap-btn">⇅</button>
+      </div>
+      <button class="map-next-btn">ถัดไป</button>
+    </div>
+
+  </div>
+
 </div>
 
 <script>
-  // html content per language (stores innerHTML with bold tags)
+  // ── Per-language text storage ──
   const texts      = { EN: '', TH: '', CN: '', JP: '', DE: '' };
+  const descTexts  = { EN: '', TH: '', CN: '', JP: '', DE: '' };
+  const textColors = { EN: '', TH: '', CN: '', JP: '', DE: '' };
+  const descColors = { EN: '', TH: '', CN: '', JP: '', DE: '' };
   let   activeLang = 'EN';
 
-  const bannerWrap   = document.getElementById('bannerWrap');
-  const bannerTextEl = document.getElementById('bannerText');
+  // ── Prototype state ──
+  const phoneHoppoint    = document.getElementById('phoneHoppoint');
+  const phoneMap         = document.getElementById('phoneMap');
+  const hoppointWrap     = document.getElementById('bannerWrap');
+  const mapWrap          = document.getElementById('mapBannerWrap');
+  const hoppointTextEl   = document.getElementById('bannerText');
+  const mapTextEl        = document.getElementById('mapBannerText');
+  const mapDescEl        = document.getElementById('mapBannerDesc');
 
-  // ── Slide-up animation (0.3s delay) ──
+  let activePhone      = phoneHoppoint;
+  let activeBannerWrap = hoppointWrap;
+  let activeBannerText = hoppointTextEl;
+  let currentMode      = '1';
+  let hoppointMode     = '1'; // saved mode when leaving hoppoint prototype
+
+  const PROTO_DESC = {
+    'hoppoint-banner': 'Preview the banner displayed on the select destination screen.',
+    'map-banner':      'Preview the promotional banner shown on the map screen.'
+  };
+
+  // ── Slide-up animation ──
   function playBanner() {
-    bannerWrap.classList.remove('visible');
-    void bannerWrap.offsetHeight;
-    setTimeout(() => bannerWrap.classList.add('visible'), 300);
+    activeBannerWrap.classList.remove('visible');
+    void activeBannerWrap.offsetHeight;
+    setTimeout(() => activeBannerWrap.classList.add('visible'), 300);
   }
-  playBanner();
 
-  // ── Update banner — renders innerHTML so bold tags work ──
+  // ── Update banner text (innerHTML preserves bold tags) ──
   function updateBanner(html) {
     const plain = html.replace(/<[^>]*>/g, '').trim();
     if (plain) {
-      bannerTextEl.innerHTML = html;
-      bannerTextEl.classList.remove('empty');
+      activeBannerText.innerHTML = html;
+      activeBannerText.classList.remove('empty');
+      activeBannerText.style.color = textColors[activeLang] || '';
     } else {
-      bannerTextEl.innerHTML = 'Banner text will appear here…';
-      bannerTextEl.classList.add('empty');
+      activeBannerText.innerHTML = 'Banner text will appear here…';
+      activeBannerText.classList.add('empty');
+      activeBannerText.style.color = '';
     }
   }
+
+  // ── Update map banner description ──
+  function updateMapDesc(html) {
+    const plain = html.replace(/<[^>]*>/g, '').trim();
+    if (plain) {
+      mapDescEl.innerHTML = html;
+      mapDescEl.classList.remove('empty');
+      mapDescEl.style.color = descColors[activeLang] || '';
+    } else {
+      mapDescEl.innerHTML = 'Description here…';
+      mapDescEl.classList.add('empty');
+      mapDescEl.style.color = '';
+    }
+  }
+
+  // ── Prototype selector ──
+  document.getElementById('protoSelector').addEventListener('change', e => {
+    const proto = e.target.value;
+    document.getElementById('protoSelectorLabel').textContent = e.target.options[e.target.selectedIndex].text;
+    document.getElementById('protoDescription').textContent = PROTO_DESC[proto];
+
+    const isMap = proto === 'map-banner';
+    document.getElementById('leftPanel').classList.toggle('proto-map', isMap);
+    phoneHoppoint.style.display = isMap ? 'none' : '';
+    phoneMap.style.display      = isMap ? ''     : 'none';
+    activePhone      = isMap ? phoneMap       : phoneHoppoint;
+    activeBannerWrap = isMap ? mapWrap        : hoppointWrap;
+    activeBannerText = isMap ? mapTextEl      : hoppointTextEl;
+
+    // Show/hide description sections
+    document.querySelectorAll('.desc-section').forEach(el => {
+      el.style.display = isMap ? 'flex' : 'none';
+    });
+
+    updateBanner(texts[activeLang]);
+    if (isMap) updateMapDesc(descTexts[activeLang]);
+    if (isMap) {
+      hoppointMode = currentMode;
+      applyMode('2', true);
+    } else {
+      applyMode(hoppointMode, true);
+    }
+    playBanner();
+  });
 
   // ── Language tab switching ──
   document.querySelectorAll('.lang-tab').forEach(tab => {
@@ -955,55 +1452,167 @@
       document.querySelectorAll('.input-group').forEach(g => g.classList.remove('active'));
       document.querySelector(`.input-group[data-lang="${lang}"]`).classList.add('active');
       updateBanner(texts[lang]);
+      updateMapDesc(descTexts[lang]);
       updateBoldBtn();
     });
   });
 
-  // ── Real-time typing (contenteditable input event) ──
+  // ── Scale tab switching ──
+  let activeScale = 1;
+  document.querySelectorAll('.scale-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      activeScale = parseFloat(tab.dataset.scale);
+      document.querySelectorAll('.scale-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const bannerTextEls = document.querySelectorAll('.banner-text');
+      bannerTextEls.forEach(el => {
+        el.style.fontSize = activeScale === 1 ? '' : (14 * activeScale) + 'px';
+      });
+      const mapDescEls = document.querySelectorAll('.map-banner-desc');
+      mapDescEls.forEach(el => {
+        el.style.fontSize = activeScale === 1 ? '' : (13 * activeScale) + 'px';
+      });
+    });
+  });
+
+  // ── Real-time typing ──
   document.querySelectorAll('.lang-editor').forEach(editor => {
     editor.addEventListener('input', () => {
       const lang = editor.dataset.lang;
       texts[lang] = editor.innerHTML;
-      const charLen = editor.textContent.length;
-      editor.closest('.input-group').querySelector('.count').textContent = charLen;
+      editor.closest('.input-group').querySelector('.count').textContent = editor.textContent.length;
       if (lang === activeLang) updateBanner(texts[lang]);
+      if (currentMode === 'slide') updateSlideDuration();
     });
-
-    // Keep bold btn in sync when cursor moves inside editor
     editor.addEventListener('keyup',   updateBoldBtn);
     editor.addEventListener('mouseup', updateBoldBtn);
     editor.addEventListener('focus',   updateBoldBtn);
   });
 
-  // ── Bold button: toggle + active state ──
+  // ── Description editors (map banner only) ──
+  document.querySelectorAll('.desc-editor').forEach(editor => {
+    editor.addEventListener('input', () => {
+      const lang = editor.dataset.lang;
+      descTexts[lang] = editor.innerHTML;
+      const countEl = editor.closest('.desc-section').querySelector('.count-desc');
+      if (countEl) countEl.textContent = editor.textContent.length;
+      if (lang === activeLang) updateMapDesc(descTexts[lang]);
+    });
+    editor.addEventListener('keyup',   updateBoldBtn);
+    editor.addEventListener('mouseup', updateBoldBtn);
+    editor.addEventListener('focus',   updateBoldBtn);
+    editor.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'b') setTimeout(updateBoldBtn, 0);
+    });
+  });
+
+  // ── Bold button ──
   function updateBoldBtn() {
     const isBold = document.queryCommandState('bold');
-    document.querySelectorAll('.bold-btn').forEach(btn => {
-      btn.classList.toggle('active', isBold);
-    });
+    document.querySelectorAll('.bold-btn').forEach(btn => btn.classList.toggle('active', isBold));
   }
-
   document.querySelectorAll('.tool-btn[data-cmd]').forEach(btn => {
     btn.addEventListener('mousedown', e => {
-      e.preventDefault(); // keep focus in editor
-      const editor = btn.closest('.input-group').querySelector('.lang-editor');
+      e.preventDefault();
+      const wrap   = btn.closest('.editor-wrap');
+      const editor = wrap.querySelector('[contenteditable]');
       editor.focus();
       document.execCommand(btn.dataset.cmd, false, null);
-      // Trigger input event to sync state + banner
       editor.dispatchEvent(new Event('input'));
       updateBoldBtn();
     });
   });
-
-  // ── Ctrl+B keyboard shortcut inside editors ──
   document.querySelectorAll('.lang-editor').forEach(editor => {
     editor.addEventListener('keydown', e => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
-        // execCommand handles it natively; just sync UI after
-        setTimeout(updateBoldBtn, 0);
-      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'b') setTimeout(updateBoldBtn, 0);
     });
   });
+
+  // ── Color picker — injected into every toolbar ──
+  let savedColorRange = null;
+
+  document.querySelectorAll('.editor-toolbar').forEach(toolbar => {
+    // Build button
+    const btn = document.createElement('button');
+    btn.className = 'tool-btn color-btn';
+    btn.title = 'Text color';
+    btn.innerHTML = '<div class="color-swatch" style="background:#111"></div><input type="color" value="#111111">';
+    toolbar.appendChild(btn);
+
+    const input   = btn.querySelector('input[type="color"]');
+    const swatch  = btn.querySelector('.color-swatch');
+    const editor  = toolbar.closest('.editor-wrap').querySelector('[contenteditable]');
+    const isDesc  = editor.classList.contains('desc-editor');
+
+    function applyBannerColor(color) {
+      const lang = editor.dataset.lang;
+      if (isDesc) {
+        descColors[lang] = color;
+        if (lang === activeLang) {
+          mapDescEl.style.color = color;
+        }
+      } else {
+        textColors[lang] = color;
+        if (lang === activeLang) {
+          activeBannerText.style.color = color;
+        }
+      }
+    }
+
+    // Save selection before the OS color picker steals focus
+    btn.addEventListener('mousedown', () => {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) savedColorRange = sel.getRangeAt(0).cloneRange();
+    });
+
+    // Live-apply as user drags the picker
+    input.addEventListener('input', e => {
+      const color = e.target.value;
+      swatch.style.background = color;
+      applyColorToEditor(editor, color);
+      applyBannerColor(color);
+    });
+
+    // Also apply on final close (some browsers only fire change)
+    input.addEventListener('change', e => {
+      const color = e.target.value;
+      swatch.style.background = color;
+      applyColorToEditor(editor, color);
+      applyBannerColor(color);
+    });
+
+    // Sync swatch to cursor position when user moves inside the editor
+    editor.addEventListener('keyup',   () => syncColorSwatch(editor, swatch, input));
+    editor.addEventListener('mouseup', () => syncColorSwatch(editor, swatch, input));
+    editor.addEventListener('focus',   () => syncColorSwatch(editor, swatch, input));
+  });
+
+  function applyColorToEditor(editor, color) {
+    editor.focus();
+    // Restore saved selection so text that was selected stays selected
+    if (savedColorRange) {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedColorRange);
+    }
+    document.execCommand('foreColor', false, color);
+    editor.dispatchEvent(new Event('input'));
+  }
+
+  function syncColorSwatch(editor, swatch, input) {
+    // queryCommandValue returns rgb(r,g,b) or '' at current cursor
+    const raw = document.queryCommandValue('foreColor');
+    if (!raw || raw === 'false' || raw === '') return;
+    // Convert rgb(r,g,b) → #rrggbb for the native input
+    const hex = rgbToHex(raw);
+    if (hex) { swatch.style.background = hex; input.value = hex; }
+  }
+
+  function rgbToHex(rgb) {
+    const m = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+    if (!m) return rgb.startsWith('#') ? rgb : null;
+    return '#' + [m[1], m[2], m[3]].map(n => parseInt(n).toString(16).padStart(2, '0')).join('');
+  }
 
   // ── Logo upload ──
   document.getElementById('logoFileInput').addEventListener('change', e => {
@@ -1012,61 +1621,51 @@
     const reader = new FileReader();
     reader.onload = ev => {
       const src = ev.target.result;
-      document.getElementById('logoPreviewImg').src = src;   // left panel preview
-      document.querySelector('.banner-icon').src = src;      // banner (CSS sizes to 24×24)
+      document.getElementById('logoPreviewImg').src = src;
+      document.querySelectorAll('.banner-icon, .promo-badge').forEach(el => el.src = src);
     };
     reader.readAsDataURL(file);
   });
 
-  // ── Background: color ──
-  const bannerEl      = document.querySelector('.banner');
+  // ── Background: color — applied to all banners ──
   const bgColorPicker = document.getElementById('bgColorPicker');
   const bgColorInput  = document.getElementById('bgColorInput');
   const bgColorFill   = document.getElementById('bgColorFill');
   const DEFAULT_BG    = '#FFDC2D';
 
   function applyBgColor(hex) {
-    bannerEl.style.backgroundColor = hex;
-    bgColorFill.style.background   = hex;
-    bgColorPicker.value             = hex;
-    bgColorInput.value              = hex;
+    document.querySelectorAll('.banner').forEach(b => b.style.backgroundColor = hex);
+    bgColorFill.style.background = hex;
+    bgColorPicker.value          = hex;
+    bgColorInput.value           = hex;
   }
 
   bgColorPicker.addEventListener('input', e => applyBgColor(e.target.value));
-
   bgColorInput.addEventListener('input', e => {
     const val = e.target.value.trim();
     if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) applyBgColor(val);
-    else { bgColorFill.style.background = val; bannerEl.style.backgroundColor = val; }
+    else { bgColorFill.style.background = val; document.querySelectorAll('.banner').forEach(b => b.style.backgroundColor = val); }
   });
   bgColorInput.addEventListener('blur', e => {
-    // Normalise to 6-digit hex if valid
     const val = e.target.value.trim();
     if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) applyBgColor(val);
   });
-
   document.getElementById('bgResetBtn').addEventListener('click', () => applyBgColor(DEFAULT_BG));
 
-  // ── Background: graphic ──
+  // ── Background: graphic — applied to all banners ──
   const bgGraphicSection = document.getElementById('bgGraphicSection');
   const bgPreviewBox     = document.getElementById('bgPreviewBox');
   const bgPreviewImg     = document.getElementById('bgPreviewImg');
   const bgSizeBadge      = document.getElementById('bgSizeBadge');
-  const bannerBgGraphic   = document.getElementById('bannerBgGraphic');
-  const bannerDefaultEls  = document.querySelectorAll('.banner-ell-left, .banner-ell-right, .sparkle');
+  const allDefaultEls    = document.querySelectorAll('.banner-ell-left, .banner-ell-right, .sparkle, .map-sq');
 
   function setBannerGraphic(src) {
-    // Hide default decorative overlay, show uploaded graphic
-    bannerDefaultEls.forEach(el => el.style.display = 'none');
-    bannerBgGraphic.src = src;
-    bannerBgGraphic.style.display = 'block';
+    allDefaultEls.forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.banner-bg-graphic').forEach(el => { el.src = src; el.style.display = 'block'; });
   }
-
   function clearBannerGraphic() {
-    // Restore default decorative overlay
-    bannerBgGraphic.src = '';
-    bannerBgGraphic.style.display = 'none';
-    bannerDefaultEls.forEach(el => el.style.display = '');
+    document.querySelectorAll('.banner-bg-graphic').forEach(el => { el.src = ''; el.style.display = 'none'; });
+    allDefaultEls.forEach(el => el.style.display = '');
   }
 
   document.getElementById('bgFileInput').addEventListener('change', e => {
@@ -1085,7 +1684,6 @@
     reader.readAsDataURL(file);
     e.target.value = '';
   });
-
   document.getElementById('bgClearBtn').addEventListener('click', () => {
     bgPreviewImg.src = '';
     bgPreviewImg.style.display = 'none';
@@ -1095,59 +1693,34 @@
   });
 
   // ── Replay buttons ──
-  document.querySelectorAll('.replay-btn').forEach(btn => {
-    btn.addEventListener('click', playBanner);
-  });
+  document.querySelectorAll('.replay-btn').forEach(btn => btn.addEventListener('click', playBanner));
 
   // ── Banner mode ──
-  const phone = document.querySelector('.phone');
-  let currentMode = '1';
-
-  function applyMode(mode) {
+  function applyMode(mode, skipPlay) {
     currentMode = mode;
-
-    // Remove all mode classes
-    phone.classList.remove('mode-1', 'mode-2', 'mode-slide');
-    if (mode !== '1') phone.classList.add('mode-' + mode);
-
-    // Sync all mode button groups to reflect active mode
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.mode === mode);
-    });
-
-    // Editor min-height: compact for 2-line, normal otherwise
+    activePhone.classList.remove('mode-1', 'mode-2', 'mode-slide');
+    if (mode !== '1') activePhone.classList.add('mode-' + mode);
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
     document.querySelectorAll('.lang-editor').forEach(ed => {
-      ed.style.minHeight = (mode === '2') ? '72px' : '130px';
-      ed.style.paddingTop = (mode === '2') ? '8px' : '13px';
-      ed.style.paddingBottom = (mode === '2') ? '8px' : '13px';
+      ed.style.minHeight    = (mode === '2') ? '72px'  : '130px';
+      ed.style.paddingTop   = (mode === '2') ? '8px'   : '13px';
+      ed.style.paddingBottom = (mode === '2') ? '8px'  : '13px';
     });
-
-    // Slide: set animation duration based on current text length
     if (mode === 'slide') updateSlideDuration();
-
-    // Reset banner animation so new mode is visible immediately
-    playBanner();
+    if (!skipPlay) playBanner();
   }
 
   function updateSlideDuration() {
-    const charCount = bannerTextEl.textContent.length || 10;
-    // travel = text's own width; speed ~60px/s
+    const charCount    = activeBannerText.textContent.length || 10;
     const approxTextPx = charCount * 8;
-    const totalPx      = approxTextPx + 20;
-    const duration     = Math.max(3, totalPx / 60);
-    bannerWrap.style.setProperty('--slide-duration', duration.toFixed(1) + 's');
+    const duration     = Math.max(3, (approxTextPx + 20) / 60);
+    activeBannerWrap.style.setProperty('--slide-duration', duration.toFixed(1) + 's');
   }
 
-  document.querySelectorAll('.mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => applyMode(btn.dataset.mode));
-  });
+  document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => applyMode(btn.dataset.mode)));
 
-  // Re-calc slide duration whenever text changes in slide mode
-  document.querySelectorAll('.lang-editor').forEach(editor => {
-    editor.addEventListener('input', () => {
-      if (currentMode === 'slide') updateSlideDuration();
-    });
-  });
+  // ── Boot ──
+  playBanner();
 </script>
 </body>
 </html>
